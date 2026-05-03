@@ -1,0 +1,43 @@
+name: "Nix Flake Update and Build"
+description: "Update flake.lock, build requested packages, and commit on success"
+
+inputs:
+  packages:
+    description: "Space, comma, or newline separated flake package outputs to build (e.g. '#pkg1 #pkg2' or 'pkg1,pkg2'). Empty = build default package (#)."
+    required: false
+    default: ""
+  working-directory:
+    description: "Directory containing flake.nix"
+    required: false
+    default: "."
+  commit-message:
+    description: "Commit message for flake lock updates"
+    required: false
+    default: "chore(nix): update flake.lock"
+  git-user-name:
+    description: "Git author name for commit"
+    required: false
+    default: "github-actions[bot]"
+  git-user-email:
+    description: "Git author email for commit"
+    required: false
+    default: "41898282+github-actions[bot]@users.noreply.github.com"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Update, build, and commit flake changes
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_PACKAGES: ${{ inputs.packages }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        INPUT_GIT_USER_NAME: ${{ inputs.git-user-name }}
+        INPUT_GIT_USER_EMAIL: ${{ inputs.git-user-email }}
+        GITHUB_REF_NAME: ${{ github.ref_name }}
+      run: bash "${{ github.action_path }}/scripts/run.sh"
