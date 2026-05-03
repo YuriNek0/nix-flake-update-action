@@ -44,7 +44,7 @@ jobs:
         uses: DeterminateSystems/nix-installer-action@main
 
       - name: Update flake and build
-        uses: your-org/nix-flake-update-action@v1
+        uses: YuriNek0/nix-flake-update-action@v1
         with:
           packages: "default"
 ```
